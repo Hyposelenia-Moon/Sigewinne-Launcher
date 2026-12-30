@@ -128,7 +128,7 @@ namespace MengxinLauncher
             }
             Theme.DrawLogo(g, new RectangleF(34f, 26f, 72f, 72f), 22f);
             Theme.DrawText(g, "关于梦心启动器", Theme.FontBrand, Theme.TextPrimary, 124f, 26f);
-            Theme.DrawText(g, "版本 0.1.0  ·  游戏 7.3 / 插件 0.1.0", Theme.FontSmall, Theme.TextMuted, 126f, 62f);
+            Theme.DrawText(g, "版本 0.1.1  ·  游戏 7.3 / 插件 0.1.1", Theme.FontSmall, Theme.TextMuted, 126f, 62f);
 
             using (Pen line = new Pen(Theme.CardBorder, 1f))
             {

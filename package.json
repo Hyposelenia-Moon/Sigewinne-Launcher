@@ -1,0 +1,10 @@
+{
+  "name": "sigewinne-launcher",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Sigewinne-Launcher（梦心启动器）：面向《原神》7.3 的本地增强启动器",
+  "scripts": {
+    "build": "powershell -ExecutionPolicy Bypass -File Source/build.ps1"
+  },
+  "license": "AGPL-3.0-only"
+}

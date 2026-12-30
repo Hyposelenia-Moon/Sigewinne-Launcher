@@ -375,7 +375,7 @@ namespace MengxinLauncher
             _resetBtn.CornerRadius = 9f;
             _resetBtn.Click += OnResetClick;
             Controls.Add(_resetBtn);
-            _toolTip.SetToolTip(_resetBtn, "将 24 项配置恢复为默认值；首次点击后需再点一次确认。");
+            _toolTip.SetToolTip(_resetBtn, "将 25 项配置恢复为默认值；首次点击后需再点一次确认。");
         }
 
         private void RegisterRow(string key, SettingRow row)
@@ -402,14 +402,14 @@ namespace MengxinLauncher
             fps.Nav = "帧率与画面";
             fps.Title = "帧率与画面";
             fps.Subtitle = "帧率、同步与画面表现相关功能。";
-            fps.Keys = new string[] { "FpsUnlock", "TargetFps", "PreventDetectionPopup", "VSync", "DisableFog", "DisableCharFade" };
+            fps.Keys = new string[] { "FpsUnlock", "TargetFps", "PreventDetectionPopup", "DisableFog", "VSync", "HideGrass", "HideGrassIndiscriminate" };
             _pages.Add(fps);
 
             PageDef view = new PageDef();
             view.Nav = "视角与镜头";
             view.Title = "视角与镜头";
-            view.Subtitle = "广角、镜头动画与特殊视角修正。";
-            view.Keys = new string[] { "FovUnlock", "FovValue", "DisableCameraMove", "DisableCameraSmooth", "EnableCameraDistance", "CameraMaxDistance", "FovLimitCheck" };
+            view.Subtitle = "广角、镜头控制、碰撞与特殊视角修正。";
+            view.Keys = new string[] { "FovUnlock", "FovValue", "EnableCameraDistance", "CameraMaxDistance", "FovLimitCheck", "DisableCameraMove", "DisableCameraSmooth", "DisableCameraCollision" };
             _pages.Add(view);
 
             PageDef play = new PageDef();
@@ -423,10 +423,10 @@ namespace MengxinLauncher
             dev.Nav = "高级 · DEV";
             dev.Title = "高级 · DEV";
             dev.Subtitle = "实验性与额外显示选项，请按需开启。";
-            dev.Keys = new string[] { "EnableAntiCensor", "HideUID", "HideProfileUID", "DisableUnderwaterMask", "HideGrass", "HideGrassIndiscriminate" };
+            dev.Keys = new string[] { "EnableAntiCensor", "DisableCharFade", "DisableUnderwaterMask", "HideUID", "HideProfileUID" };
             _pages.Add(dev);
 
-            // Category pages: all 24 functions, each appearing once across the four sections.
+            // Category pages: all 25 functions, each appearing once across the four sections.
             for (int p = 1; p < _pages.Count; p++)
             {
                 PageDef page = _pages[p];
@@ -470,7 +470,7 @@ namespace MengxinLauncher
             _launchBtn.Location = new Point(396, 344);
             _launchBtn.Click += OnLaunchClick;
             Controls.Add(_launchBtn);
-            _toolTip.SetToolTip(_launchBtn, "写入最新配置与启动参数，以管理员权限启动游戏并注入 24 项功能。");
+            _toolTip.SetToolTip(_launchBtn, "写入最新配置与启动参数，以管理员权限启动游戏并注入 25 项功能。");
 
             _browseBtn = new PillButton(Theme.CardBg);
             _browseBtn.UseTransparentSurface();
@@ -1630,7 +1630,7 @@ private void DrawCover(Graphics g)
             Theme.DrawSoftShadow(g, badge, 14f, 4, 20);
             Theme.FillRound(g, badge, 14f, Color.FromArgb(255, 250, 247));
             Theme.DrawRound(g, new RectangleF(badge.X + 0.5f, badge.Y + 0.5f, badge.Width - 1f, badge.Height - 1f), 14f, Color.FromArgb(246, 229, 223), 1f);
-            Theme.DrawText(g, "原神 7.3 · 插件 0.1.0", Theme.FontBadge, Color.FromArgb(213, 125, 138),
+            Theme.DrawText(g, "原神 7.3 · 插件 0.1.1", Theme.FontBadge, Color.FromArgb(213, 125, 138),
                 badge, StringAlignment.Center, StringAlignment.Center, false);
 
             for (int i = 0; i < _pages.Count; i++)
@@ -1686,7 +1686,7 @@ private void DrawCover(Graphics g)
             Theme.DrawText(g, _statusText, Theme.FontTiny, detailColor,
                 new RectangleF(36f, 717f, 226f, 38f), StringAlignment.Near, StringAlignment.Near, false);
 
-            Theme.DrawText(g, "v0.1.0 · 本地精简版", Theme.FontTiny, Theme.TextFaint,
+            Theme.DrawText(g, "v0.1.1 · 本地精简版", Theme.FontTiny, Theme.TextFaint,
                 new RectangleF(0f, 836f, SidebarW, 20f), StringAlignment.Center, StringAlignment.Center, false);
         }
 
@@ -2316,7 +2316,7 @@ private void DrawCover(Graphics g)
                 _launchBtn.Text = "游戏运行中";
                 _browseBtn.Enabled = true;
                 _endGameBtn.Enabled = true;
-                SetStatus("启动成功 · 24 项功能已注入，修改配置可热重载", Theme.Success, false);
+                SetStatus("启动成功 · 25 项功能已注入，修改配置可热重载", Theme.Success, false);
                 Invalidate();
                 return;
             }

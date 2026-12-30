@@ -78,7 +78,7 @@ namespace MengxinLauncher
                 lines.Add("game=" + (game ?? string.Empty));
                 if (game == null) ok = false;
 
-                if (store.Definitions.Count != 24) ok = false;
+                if (store.Definitions.Count != 25) ok = false;
                 if (!store.AllDefaults) ok = false;
 
                 store.Save();
