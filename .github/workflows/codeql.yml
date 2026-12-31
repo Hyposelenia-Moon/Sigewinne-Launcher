@@ -1,0 +1,54 @@
+name: CodeQL
+
+# 使用 advanced setup；仓库设置中的 CodeQL default setup 必须关闭，二者不能同时启用。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 每周一 04:23 UTC；保持默认设置原有的周期扫描能力。
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (csharp)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: manual
+
+      # 默认 setup 的 C# 无构建模式未找到项目/引用文件，导致类型与调用目标解析率偏低。
+      # 在 Windows 上追踪现有 build.ps1 的真实 csc.exe 编译，让 CodeQL 获得完整的 .NET Framework 引用。
+      - name: Build launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outExe = Join-Path $env:RUNNER_TEMP '梦心启动器.exe'
+          & .\Source\build.ps1 -OutExe $outExe
+          if (-not (Test-Path -LiteralPath $outExe)) {
+            throw "Build output not found: $outExe"
+          }
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:csharp

@@ -14,6 +14,7 @@ Sigewinne-Launcher 是面向《原神》7.3 的本地增强启动器，中文界
 - `package.json`：项目元数据与构建脚本入口。
 - `LICENSE`：AGPL-3.0 许可证；`Licenses\` 内含 AGPL-3.0 与 FocalorsLauncher MIT 许可证。
 - `.gitattributes`：文本文件换行规范化配置。
+- `.github/workflows/codeql.yml`：CodeQL 扫描工作流，使用 Windows runner 追踪 `Source\build.ps1` 的真实编译。
 - `Source\`：自写的 C# WinForms 前端源码（希格雯主题界面、25 项功能面板、关闭确认弹窗、半透明背景、快速操作/连点器、分辨率缩放、CreateRemoteThread 注入逻辑等）。
 - `Source\build.ps1`：一键编译脚本，使用 Windows 自带的 .NET Framework 4.x `csc.exe` 编译为 `梦心启动器.exe`。
 - `Source\NativePluginSource.zip`：原生核心 `FufuLauncher.UnlockerIsland` 的开源源码（AGPL-3.0），本启动器未改核心 DLL，只改前端与注入方式。
