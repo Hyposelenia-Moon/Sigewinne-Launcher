@@ -11,6 +11,7 @@ namespace MengxinLauncher
     {
         private const int W = 960;
         private const int H = 792;
+        private readonly float _s = Theme.UiScale;
 
         private static readonly RectangleF CardA = new RectangleF(28f, 100f, 904f, 352f);
         private static readonly RectangleF CardB = new RectangleF(28f, 464f, 904f, 250f);
@@ -43,9 +44,10 @@ namespace MengxinLauncher
             _cfg = source != null ? source.Clone() : new QuickToolsConfig();
             _onChanged = onChanged;
             Text = "快捷操作与连点器";
+            AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(W, H);
+            ClientSize = new Size((int)Math.Round(W * _s), (int)Math.Round(H * _s));
             ShowInTaskbar = false;
             DoubleBuffered = true;
             BackColor = Theme.WindowBg;
@@ -54,6 +56,7 @@ namespace MengxinLauncher
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
             BuildControls();
+            Theme.ScaleControlTree(this, _s);
             LoadToUi();
         }
 
@@ -346,7 +349,8 @@ namespace MengxinLauncher
         {
             _statusText = text;
             _statusColor = color;
-            Invalidate(new Rectangle(28, 720, W - 56, 52));
+            Invalidate(new Rectangle((int)Math.Round(28 * _s), (int)Math.Round(720 * _s),
+                (int)Math.Round((W - 56) * _s), (int)Math.Round(52 * _s)));
         }
 
         /// <summary>由主窗体在连点器被停止快捷键关闭后调用（UI 线程）。</summary>
@@ -373,7 +377,7 @@ namespace MengxinLauncher
         private void UpdateWindowRegion()
         {
             Region old = Region;
-            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 18f))
+            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 18f * _s))
             {
                 Region = new Region(path);
             }
@@ -389,7 +393,7 @@ namespace MengxinLauncher
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left && e.Y < 56)
+            if (e.Button == MouseButtons.Left && e.Y < 56f * _s)
             {
                 WindowNative.ReleaseCapture();
                 WindowNative.SendMessage(Handle, WindowNative.WM_NCLBUTTONDOWN, (IntPtr)WindowNative.HTCAPTION, IntPtr.Zero);
@@ -401,10 +405,11 @@ namespace MengxinLauncher
             base.OnPaint(e);
             Graphics g = e.Graphics;
             Theme.ConfigureGraphics(g);
+            g.ScaleTransform(_s, _s);
 
             using (LinearGradientBrush bg = new LinearGradientBrush(new Rectangle(0, 0, W, H), Theme.WindowBg, Theme.WindowBgBottom, 90f))
             {
-                g.FillRectangle(bg, ClientRectangle);
+                g.FillRectangle(bg, new Rectangle(0, 0, W, H));
             }
 
             using (GraphicsPath frame = Theme.RoundedRect(new RectangleF(0f, 0f, W, H), 18f))

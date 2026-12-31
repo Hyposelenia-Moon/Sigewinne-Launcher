@@ -191,7 +191,10 @@ namespace MengxinLauncher
 
         private RectangleF ClearRect()
         {
-            return new RectangleF(Width - 52f, (Height - 16f) * 0.5f, 16f, 16f);
+            float s = Theme.UiScale;
+            float w = Width / s;
+            float h = Height / s;
+            return new RectangleF(w - 52f, (h - 16f) * 0.5f, 16f, 16f);
         }
 
         protected override bool IsInputKey(Keys keyData)
@@ -205,7 +208,9 @@ namespace MengxinLauncher
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            bool overClear = Enabled && AllowNone && _virtualKey > 0 && !_recording && ClearRect().Contains(e.Location);
+            float s = Theme.UiScale;
+            PointF p = new PointF(e.X / s, e.Y / s);
+            bool overClear = Enabled && AllowNone && _virtualKey > 0 && !_recording && ClearRect().Contains(p);
             if (overClear != _hoverClear) { _hoverClear = overClear; Invalidate(); }
         }
 
@@ -223,7 +228,9 @@ namespace MengxinLauncher
                 return;
             }
             if (e.Button != MouseButtons.Left) return;
-            if (AllowNone && _virtualKey > 0 && !_recording && ClearRect().Contains(e.Location))
+            float s = Theme.UiScale;
+            PointF p = new PointF(e.X / s, e.Y / s);
+            if (AllowNone && _virtualKey > 0 && !_recording && ClearRect().Contains(p))
             {
                 VirtualKey = 0;
                 return;
@@ -295,7 +302,10 @@ namespace MengxinLauncher
             Graphics g = e.Graphics;
             g.Clear(BackColor);
             Theme.ConfigureGraphics(g);
-            RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            float s = Theme.UiScale;
+            float w = Width / s, h = Height / s;
+            g.ScaleTransform(s, s);
+            RectangleF rect = new RectangleF(0.5f, 0.5f, w - 1f, h - 1f);
 
             Color fill = !Enabled ? Color.FromArgb(249, 242, 239) : (_recording ? Color.FromArgb(255, 244, 242) : (_hover ? Color.FromArgb(255, 249, 247) : Theme.InputBg));
             Theme.FillRound(g, rect, 9f, fill);
@@ -329,9 +339,9 @@ namespace MengxinLauncher
                 textColor = Theme.TextPrimary;
             }
 
-            float textW = Width - (_virtualKey > 0 && AllowNone && Enabled && !_recording ? 60f : 42f);
+            float textW = w - (_virtualKey > 0 && AllowNone && Enabled && !_recording ? 60f : 42f);
             Theme.DrawText(g, text, Theme.FontValue, textColor,
-                new RectangleF(12f, 0f, Math.Max(24f, textW), Height), StringAlignment.Near, StringAlignment.Center, true);
+                new RectangleF(12f, 0f, Math.Max(24f, textW), h), StringAlignment.Near, StringAlignment.Center, true);
 
             // 右键 / 小叉：清空（停止快捷键允许留空）
             if (AllowNone && _virtualKey > 0 && Enabled && !_recording)
@@ -352,7 +362,7 @@ namespace MengxinLauncher
 
             // 小键盘图标
             Color iconColor = Enabled ? (_recording ? Theme.AccentPink : Color.FromArgb(170, 146, 146)) : Color.FromArgb(205, 190, 190);
-            RectangleF kb = new RectangleF(Width - 32f, (Height - 17f) * 0.5f, 21f, 15f);
+            RectangleF kb = new RectangleF(w - 32f, (h - 17f) * 0.5f, 21f, 15f);
             Theme.DrawRound(g, new RectangleF(kb.X + 0.5f, kb.Y + 0.5f, kb.Width - 1f, kb.Height - 1f), 3.5f, iconColor, 1.3f);
             using (SolidBrush dot = new SolidBrush(iconColor))
             {

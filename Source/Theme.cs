@@ -11,19 +11,48 @@ namespace MengxinLauncher
 {
     internal static class Theme
     {
-        // 全局界面缩放：4K / 高 DPI 下按比例放大（矢量重绘，不靠位图拉伸），低分辨率保持 1.0。
+        // 全局界面缩放：以 2K（2560×1440）为 1.0 基准，按屏幕分辨率等比适配 4K（1.5）与 1080p（0.75），矢量重绘不靠位图拉伸。
         public static float UiScale = 1f;
 
         public static void InitUiScale()
         {
-            // 保持原有 1309×871 界面尺寸不变；文字改用矢量字形 + ClearType 高分辨率渲染，4K/低分辨率都清晰。
-            UiScale = 1f;
+            const float BaseW = 2560f;
+            const float BaseH = 1440f;
+            float scale = 1f;
+            try
+            {
+                Rectangle bounds = Screen.PrimaryScreen.Bounds;
+                if (bounds.Width > 0 && bounds.Height > 0)
+                {
+                    scale = Math.Min(bounds.Width / BaseW, bounds.Height / BaseH);
+                }
+            }
+            catch { scale = 1f; }
+            if (float.IsNaN(scale) || float.IsInfinity(scale) || scale <= 0f) scale = 1f;
+            UiScale = Math.Max(0.5f, Math.Min(3f, scale));
         }
 
         public static Font ScaleFont(Font baseFont, float scale)
         {
             if (baseFont == null) return null;
             return new Font(baseFont.FontFamily, baseFont.Size * scale, baseFont.Style, GraphicsUnit.Pixel);
+        }
+
+        public static void ScaleControlTree(Control parent, float scale)
+        {
+            if (parent == null) return;
+            foreach (Control c in parent.Controls)
+            {
+                Rectangle b = c.Bounds;
+                c.Bounds = new Rectangle(
+                    (int)Math.Round(b.X * scale),
+                    (int)Math.Round(b.Y * scale),
+                    (int)Math.Round(b.Width * scale),
+                    (int)Math.Round(b.Height * scale));
+                NumberStepper stepper = c as NumberStepper;
+                if (stepper != null) stepper.ApplyUiScale(scale);
+                if (c.HasChildren) ScaleControlTree(c, scale);
+            }
         }
 
         private static Font Px(string family, float pt, FontStyle style)

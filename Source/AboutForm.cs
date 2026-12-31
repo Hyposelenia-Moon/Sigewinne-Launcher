@@ -10,6 +10,7 @@ namespace MengxinLauncher
     {
         private const int W = 640;
         private const int H = 560;
+        private readonly float _s = Theme.UiScale;
         private IconButton _closeIcon;
         private PillButton _openDirBtn;
         private PillButton _okBtn;
@@ -17,9 +18,10 @@ namespace MengxinLauncher
         public AboutForm()
         {
             Text = "关于梦心启动器";
+            AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(W, H);
+            ClientSize = new Size((int)Math.Round(W * _s), (int)Math.Round(H * _s));
             ShowInTaskbar = false;
             DoubleBuffered = true;
             BackColor = Theme.WindowBg;
@@ -59,12 +61,13 @@ namespace MengxinLauncher
             _okBtn.CornerRadius = 10f;
             _okBtn.Click += delegate { Close(); };
             Controls.Add(_okBtn);
+            Theme.ScaleControlTree(this, _s);
         }
 
         private void UpdateWindowRegion()
         {
             Region old = Region;
-            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 18f))
+            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 18f * _s))
             {
                 Region = new Region(path);
             }
@@ -80,7 +83,7 @@ namespace MengxinLauncher
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left && e.Y < 56)
+            if (e.Button == MouseButtons.Left && e.Y < 56f * _s)
             {
                 WindowNative.ReleaseCapture();
                 WindowNative.SendMessage(Handle, WindowNative.WM_NCLBUTTONDOWN, (IntPtr)WindowNative.HTCAPTION, IntPtr.Zero);
@@ -101,10 +104,11 @@ namespace MengxinLauncher
             base.OnPaint(e);
             Graphics g = e.Graphics;
             Theme.ConfigureGraphics(g);
+            g.ScaleTransform(_s, _s);
 
             using (LinearGradientBrush bg = new LinearGradientBrush(new Rectangle(0, 0, W, H), Theme.WindowBg, Theme.WindowBgBottom, 90f))
             {
-                g.FillRectangle(bg, ClientRectangle);
+                g.FillRectangle(bg, new Rectangle(0, 0, W, H));
             }
 
             using (GraphicsPath frame = Theme.RoundedRect(new RectangleF(0f, 0f, W, H), 18f))
@@ -128,7 +132,7 @@ namespace MengxinLauncher
             }
             Theme.DrawLogo(g, new RectangleF(34f, 26f, 72f, 72f), 22f);
             Theme.DrawText(g, "关于梦心启动器", Theme.FontBrand, Theme.TextPrimary, 124f, 26f);
-            Theme.DrawText(g, "版本 0.1.1  ·  游戏 7.3 / 插件 0.1.1", Theme.FontSmall, Theme.TextMuted, 126f, 62f);
+            Theme.DrawText(g, "版本 0.1.2  ·  游戏 7.3 / 插件 0.1.2", Theme.FontSmall, Theme.TextMuted, 126f, 62f);
 
             using (Pen line = new Pen(Theme.CardBorder, 1f))
             {

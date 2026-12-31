@@ -23,6 +23,7 @@ namespace MengxinLauncher
         public const int PotionBottle = 7;
         public const int BubbleCheck = 8;
         public const int Tail = 9;
+        public const int SigewinneBow = 10;
 
         private static readonly Color Line = Color.FromArgb(150, 80, 100);
         private static readonly Color LineSoft = Color.FromArgb(196, 122, 138);
@@ -62,6 +63,7 @@ namespace MengxinLauncher
                 case PotionBottle: DrawPotionBottle(g); break;
                 case BubbleCheck: DrawBubbleCheck(g); break;
                 case Tail: DrawTail(g); break;
+                case SigewinneBow: DrawSigewinneBow(g); break;
             }
             g.Restore(state);
         }
@@ -572,6 +574,256 @@ namespace MengxinLauncher
 
             DrawSparkle(g, 26.4f, 24.2f, 2.3f, GoldLight, GoldDeep, 0.85f);
             DrawSparkle(g, 5.4f, 6.4f, 1.9f, TealLight, TealDeep, 0.8f);
+        }
+
+        // ---------- 10: Sigewinne's back bow (背景外观) ----------
+        // The complete back ribbon bow from her outfit: two large pale-blue wing loops,
+        // a gold-framed hydro brooch, crimson bow loops and tails, the round hydro tail puff,
+        // plus the same floating bubble / sparkle accents used by the rest of the icon set.
+        private static void DrawSigewinneBow(Graphics g)
+        {
+            Color wingTop = Color.FromArgb(255, 254, 252);
+            Color wingBottom = Color.FromArgb(213, 237, 247);
+            Color wingShade = Color.FromArgb(190, 224, 242);
+            Color rose = Color.FromArgb(236, 118, 148);
+            Color roseDark = Color.FromArgb(190, 64, 96);
+            Color gemTop = Color.FromArgb(228, 251, 255);
+            Color gemBottom = Color.FromArgb(102, 191, 220);
+
+            // Upper pale-blue wing loops swept up and out.
+            using (GraphicsPath leftWing = new GraphicsPath())
+            {
+                leftWing.StartFigure();
+                leftWing.AddBezier(15.3f, 13.7f, 12.4f, 10.1f, 7.5f, 6.1f, 3.2f, 4.7f);
+                leftWing.AddBezier(3.2f, 4.7f, 2.1f, 7.3f, 2.3f, 11.5f, 4.3f, 14.5f);
+                leftWing.AddBezier(4.3f, 14.5f, 6.6f, 16.5f, 10.5f, 17.0f, 14.4f, 16.3f);
+                leftWing.AddBezier(14.4f, 16.3f, 14.8f, 15.3f, 15.1f, 14.4f, 15.3f, 13.7f);
+                leftWing.CloseFigure();
+                using (LinearGradientBrush wb = new LinearGradientBrush(
+                    new RectangleF(2.3f, 4.5f, 13.2f, 12.6f), wingTop, wingBottom, 90f))
+                {
+                    g.FillPath(wb, leftWing);
+                }
+                GraphicsState ws = g.Save();
+                g.SetClip(leftWing, CombineMode.Intersect);
+                using (GraphicsPath glow = new GraphicsPath())
+                {
+                    glow.StartFigure();
+                    glow.AddBezier(14.4f, 15.0f, 10.9f, 14.0f, 7.3f, 12.2f, 4.6f, 9.5f);
+                    glow.AddBezier(4.6f, 9.5f, 7.0f, 13.4f, 10.2f, 15.8f, 14.2f, 16.4f);
+                    glow.CloseFigure();
+                    using (SolidBrush gb = new SolidBrush(wingShade)) g.FillPath(gb, glow);
+                }
+                using (Pen crease = new Pen(LineSoft, 0.95f))
+                {
+                    crease.StartCap = LineCap.Round; crease.EndCap = LineCap.Round;
+                    g.DrawBezier(crease, 13.6f, 13.6f, 10.7f, 10.2f, 7.2f, 7.4f, 4.1f, 6.0f);
+                }
+                using (Pen shine = new Pen(Color.FromArgb(210, 255, 255, 255), 1.15f))
+                {
+                    shine.StartCap = LineCap.Round; shine.EndCap = LineCap.Round;
+                    g.DrawBezier(shine, 4.0f, 9.3f, 6.2f, 13.2f, 8.9f, 14.7f, 12.2f, 15.2f);
+                }
+                g.Restore(ws);
+                using (Pen p = OutlinePen(1.45f)) g.DrawPath(p, leftWing);
+            }
+            using (GraphicsPath rightWing = new GraphicsPath())
+            {
+                rightWing.StartFigure();
+                rightWing.AddBezier(16.7f, 13.7f, 19.6f, 10.1f, 24.5f, 6.1f, 28.8f, 4.7f);
+                rightWing.AddBezier(28.8f, 4.7f, 29.9f, 7.3f, 29.7f, 11.5f, 27.7f, 14.5f);
+                rightWing.AddBezier(27.7f, 14.5f, 25.4f, 16.5f, 21.5f, 17.0f, 17.6f, 16.3f);
+                rightWing.AddBezier(17.6f, 16.3f, 17.2f, 15.3f, 16.9f, 14.4f, 16.7f, 13.7f);
+                rightWing.CloseFigure();
+                using (LinearGradientBrush wb = new LinearGradientBrush(
+                    new RectangleF(16.5f, 4.5f, 13.2f, 12.6f), wingTop, wingBottom, 90f))
+                {
+                    g.FillPath(wb, rightWing);
+                }
+                GraphicsState ws = g.Save();
+                g.SetClip(rightWing, CombineMode.Intersect);
+                using (GraphicsPath glow = new GraphicsPath())
+                {
+                    glow.StartFigure();
+                    glow.AddBezier(17.6f, 15.0f, 21.1f, 14.0f, 24.7f, 12.2f, 27.4f, 9.5f);
+                    glow.AddBezier(27.4f, 9.5f, 25.0f, 13.4f, 21.8f, 15.8f, 17.8f, 16.4f);
+                    glow.CloseFigure();
+                    using (SolidBrush gb = new SolidBrush(wingShade)) g.FillPath(gb, glow);
+                }
+                using (Pen crease = new Pen(LineSoft, 0.95f))
+                {
+                    crease.StartCap = LineCap.Round; crease.EndCap = LineCap.Round;
+                    g.DrawBezier(crease, 18.4f, 13.6f, 21.3f, 10.2f, 24.8f, 7.4f, 27.9f, 6.0f);
+                }
+                using (Pen shine = new Pen(Color.FromArgb(210, 255, 255, 255), 1.15f))
+                {
+                    shine.StartCap = LineCap.Round; shine.EndCap = LineCap.Round;
+                    g.DrawBezier(shine, 28.0f, 9.3f, 25.8f, 13.2f, 23.1f, 14.7f, 19.8f, 15.2f);
+                }
+                g.Restore(ws);
+                using (Pen p = OutlinePen(1.45f)) g.DrawPath(p, rightWing);
+            }
+
+            // Long pale-blue ribbon tails belonging to the big bow (behind the red bow).
+            using (GraphicsPath blueTailL = new GraphicsPath())
+            {
+                blueTailL.StartFigure();
+                blueTailL.AddBezier(14.6f, 16.1f, 12.2f, 17.0f, 9.9f, 18.7f, 9.0f, 21.0f);
+                blueTailL.AddBezier(9.0f, 21.0f, 8.2f, 23.3f, 7.7f, 26.2f, 7.8f, 29.4f);
+                blueTailL.AddLine(7.8f, 29.4f, 9.6f, 28.1f);
+                blueTailL.AddLine(9.6f, 28.1f, 10.9f, 29.2f);
+                blueTailL.AddBezier(10.9f, 29.2f, 11.0f, 26.5f, 11.5f, 24.1f, 12.4f, 22.0f);
+                blueTailL.AddBezier(12.4f, 22.0f, 13.2f, 20.0f, 14.3f, 18.3f, 15.7f, 17.3f);
+                blueTailL.CloseFigure();
+                using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(7.7f, 16.1f, 8.0f, 13.3f),
+                    wingTop, Color.FromArgb(202, 233, 246), 90f)) g.FillPath(tb, blueTailL);
+                GraphicsState ts = g.Save();
+                g.SetClip(blueTailL, CombineMode.Intersect);
+                using (Pen fold = new Pen(LineSoft, 0.8f))
+                {
+                    fold.StartCap = LineCap.Round; fold.EndCap = LineCap.Round;
+                    g.DrawBezier(fold, 14.2f, 17.3f, 11.8f, 19.0f, 9.2f, 23.2f, 9.1f, 27.4f);
+                }
+                using (Pen shine = new Pen(Color.FromArgb(210, 255, 255, 255), 1.0f))
+                {
+                    shine.StartCap = LineCap.Round; shine.EndCap = LineCap.Round;
+                    g.DrawBezier(shine, 8.7f, 24.8f, 8.5f, 26.3f, 8.6f, 27.5f, 8.7f, 28.3f);
+                }
+                g.Restore(ts);
+                using (Pen p = OutlinePen(1.15f)) g.DrawPath(p, blueTailL);
+            }
+            using (GraphicsPath blueTailR = new GraphicsPath())
+            {
+                blueTailR.StartFigure();
+                blueTailR.AddBezier(17.4f, 16.1f, 19.8f, 17.0f, 22.1f, 18.7f, 23.0f, 21.0f);
+                blueTailR.AddBezier(23.0f, 21.0f, 23.8f, 23.3f, 24.3f, 26.2f, 24.2f, 29.4f);
+                blueTailR.AddLine(24.2f, 29.4f, 22.4f, 28.1f);
+                blueTailR.AddLine(22.4f, 28.1f, 21.1f, 29.2f);
+                blueTailR.AddBezier(21.1f, 29.2f, 21.0f, 26.5f, 20.5f, 24.1f, 19.6f, 22.0f);
+                blueTailR.AddBezier(19.6f, 22.0f, 18.8f, 20.0f, 17.7f, 18.3f, 16.3f, 17.3f);
+                blueTailR.CloseFigure();
+                using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(16.3f, 16.1f, 8.0f, 13.3f),
+                    wingTop, Color.FromArgb(202, 233, 246), 90f)) g.FillPath(tb, blueTailR);
+                GraphicsState ts = g.Save();
+                g.SetClip(blueTailR, CombineMode.Intersect);
+                using (Pen fold = new Pen(LineSoft, 0.8f))
+                {
+                    fold.StartCap = LineCap.Round; fold.EndCap = LineCap.Round;
+                    g.DrawBezier(fold, 17.8f, 17.3f, 20.2f, 19.0f, 22.8f, 23.2f, 22.9f, 27.4f);
+                }
+                using (Pen shine = new Pen(Color.FromArgb(210, 255, 255, 255), 1.0f))
+                {
+                    shine.StartCap = LineCap.Round; shine.EndCap = LineCap.Round;
+                    g.DrawBezier(shine, 23.3f, 24.8f, 23.5f, 26.3f, 23.4f, 27.5f, 23.3f, 28.3f);
+                }
+                g.Restore(ts);
+                using (Pen p = OutlinePen(1.15f)) g.DrawPath(p, blueTailR);
+            }
+
+            // Shorter crimson ribbon tails layered on top of the blue-white bow.
+            using (GraphicsPath tailL = new GraphicsPath())
+            {
+                tailL.StartFigure();
+                tailL.AddBezier(15.2f, 17.0f, 14.1f, 18.0f, 13.2f, 19.3f, 12.5f, 20.9f);
+                tailL.AddBezier(12.5f, 20.9f, 12.0f, 22.1f, 11.8f, 23.2f, 11.7f, 24.5f);
+                tailL.AddLine(11.7f, 24.5f, 13.1f, 23.7f);
+                tailL.AddLine(13.1f, 23.7f, 13.8f, 24.5f);
+                tailL.AddBezier(13.8f, 24.5f, 13.8f, 23.2f, 14.1f, 21.7f, 14.6f, 20.4f);
+                tailL.AddBezier(14.6f, 20.4f, 15.0f, 19.3f, 15.6f, 18.3f, 16.0f, 17.6f);
+                tailL.CloseFigure();
+                using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(11.7f, 17.0f, 4.5f, 7.5f),
+                    rose, roseDark, 70f)) g.FillPath(tb, tailL);
+                using (Pen p = OutlinePen(1.1f)) g.DrawPath(p, tailL);
+            }
+            using (GraphicsPath tailR = new GraphicsPath())
+            {
+                tailR.StartFigure();
+                tailR.AddBezier(16.8f, 17.0f, 17.9f, 18.0f, 18.8f, 19.3f, 19.5f, 20.9f);
+                tailR.AddBezier(19.5f, 20.9f, 20.0f, 22.1f, 20.2f, 23.2f, 20.3f, 24.5f);
+                tailR.AddLine(20.3f, 24.5f, 18.9f, 23.7f);
+                tailR.AddLine(18.9f, 23.7f, 18.2f, 24.5f);
+                tailR.AddBezier(18.2f, 24.5f, 18.2f, 23.2f, 17.9f, 21.7f, 17.4f, 20.4f);
+                tailR.AddBezier(17.4f, 20.4f, 17.0f, 19.3f, 16.4f, 18.3f, 16.0f, 17.6f);
+                tailR.CloseFigure();
+                using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(16.0f, 17.0f, 4.5f, 7.5f),
+                    rose, roseDark, 110f)) g.FillPath(tb, tailR);
+                using (Pen p = OutlinePen(1.1f)) g.DrawPath(p, tailR);
+            }
+
+            // Small crimson bow loops directly under the brooch.
+            using (GraphicsPath loopL = new GraphicsPath())
+            {
+                loopL.StartFigure();
+                loopL.AddBezier(15.4f, 16.8f, 14.4f, 16.0f, 13.0f, 15.8f, 12.0f, 16.4f);
+                loopL.AddBezier(12.0f, 16.4f, 11.1f, 17.0f, 11.3f, 18.2f, 12.3f, 18.7f);
+                loopL.AddBezier(12.3f, 18.7f, 13.3f, 19.2f, 14.5f, 18.6f, 15.4f, 17.8f);
+                loopL.CloseFigure();
+                using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(11.1f, 15.8f, 4.4f, 3.4f),
+                    rose, roseDark, 90f)) g.FillPath(lb, loopL);
+                using (Pen p = OutlinePen(1.2f)) g.DrawPath(p, loopL);
+            }
+            using (GraphicsPath loopR = new GraphicsPath())
+            {
+                loopR.StartFigure();
+                loopR.AddBezier(16.6f, 16.8f, 17.6f, 16.0f, 19.0f, 15.8f, 20.0f, 16.4f);
+                loopR.AddBezier(20.0f, 16.4f, 20.9f, 17.0f, 20.7f, 18.2f, 19.7f, 18.7f);
+                loopR.AddBezier(19.7f, 18.7f, 18.7f, 19.2f, 17.5f, 18.6f, 16.6f, 17.8f);
+                loopR.CloseFigure();
+                using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(16.6f, 15.8f, 4.4f, 3.4f),
+                    rose, roseDark, 90f)) g.FillPath(lb, loopR);
+                using (Pen p = OutlinePen(1.2f)) g.DrawPath(p, loopR);
+            }
+
+            // Red center knot.
+            using (GraphicsPath knot = Theme_RoundedRect(new RectangleF(14.95f, 16.15f, 2.1f, 2.7f), 1.05f))
+            {
+                using (LinearGradientBrush kb = new LinearGradientBrush(new RectangleF(14.95f, 16.15f, 2.1f, 2.7f),
+                    rose, roseDark, 90f)) g.FillPath(kb, knot);
+                using (Pen p = OutlinePen(1.15f)) g.DrawPath(p, knot);
+            }
+
+            // Gold crest + teardrop brooch with a hydro gem.
+            using (GraphicsPath crest = new GraphicsPath())
+            {
+                crest.AddEllipse(14.8f, 8.8f, 2.4f, 2.1f);
+                using (SolidBrush cb = new SolidBrush(GoldLight)) g.FillPath(cb, crest);
+                using (Pen p = OutlinePen(1.15f)) g.DrawPath(p, crest);
+            }
+            using (GraphicsPath brooch = new GraphicsPath())
+            {
+                brooch.StartFigure();
+                brooch.AddBezier(16f, 9.7f, 17.7f, 9.7f, 19.2f, 11.0f, 19.2f, 13.0f);
+                brooch.AddBezier(19.2f, 13.0f, 19.2f, 15.1f, 17.5f, 16.4f, 16f, 17.2f);
+                brooch.AddBezier(16f, 17.2f, 14.5f, 16.4f, 12.8f, 15.1f, 12.8f, 13.0f);
+                brooch.AddBezier(12.8f, 13.0f, 12.8f, 11.0f, 14.3f, 9.7f, 16f, 9.7f);
+                brooch.CloseFigure();
+                using (LinearGradientBrush bb = new LinearGradientBrush(new RectangleF(12.8f, 9.7f, 6.4f, 7.5f),
+                    GoldLight, Gold, 90f)) g.FillPath(bb, brooch);
+                using (Pen p = OutlinePen(1.35f)) g.DrawPath(p, brooch);
+            }
+            using (GraphicsPath gem = new GraphicsPath())
+            {
+                gem.StartFigure();
+                gem.AddBezier(16f, 11.1f, 17.0f, 11.8f, 17.8f, 12.8f, 17.8f, 13.6f);
+                gem.AddBezier(17.8f, 13.6f, 17.8f, 14.6f, 17.0f, 15.5f, 16f, 16.0f);
+                gem.AddBezier(16f, 16.0f, 15.0f, 15.5f, 14.2f, 14.6f, 14.2f, 13.6f);
+                gem.AddBezier(14.2f, 13.6f, 14.2f, 12.8f, 15.0f, 11.8f, 16f, 11.1f);
+                gem.CloseFigure();
+                using (LinearGradientBrush gb = new LinearGradientBrush(new RectangleF(14.2f, 11.1f, 3.6f, 4.9f),
+                    gemTop, gemBottom, 90f)) g.FillPath(gb, gem);
+                using (Pen p = new Pen(TealDeep, 0.95f))
+                {
+                    p.LineJoin = LineJoin.Round;
+                    g.DrawPath(p, gem);
+                }
+                FillEllipse(g, 15.0f, 12.1f, 0.9f, 1.2f, Color.FromArgb(230, 255, 255, 255));
+            }
+            FillEllipse(g, 15.5f, 16.35f, 1.0f, 1.0f, GoldLight);
+            StrokeEllipse(g, 15.5f, 16.35f, 1.0f, 1.0f, GoldDeep, 0.55f);
+
+            // Two small floating accents tucked near the silhouette edges, like the other icons.
+            DrawSparkle(g, 28.4f, 19.2f, 2.0f, GoldLight, GoldDeep, 0.8f);
+            DrawBubble(g, 4.7f, 27.2f, 1.85f, TealLight, TealDeep, 0.8f);
         }
 
         // ---------- 4: gear heart (高级 · DEV) ----------

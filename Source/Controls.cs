@@ -451,10 +451,11 @@ namespace MengxinLauncher
             Form owner = FindForm();
             using (KeyPickerPopup popup = new KeyPickerPopup(_virtualKey))
             {
-                Point p = PointToScreen(new Point(0, Height + 6));
+                Point p = PointToScreen(new Point(0, Height + (int)Math.Round(6f * Theme.UiScale)));
                 Rectangle wa = Screen.FromControl(this).WorkingArea;
-                if (p.X + popup.Width > wa.Right - 6) p.X = wa.Right - popup.Width - 6;
-                if (p.Y + popup.Height > wa.Bottom - 6) p.Y = PointToScreen(new Point(0, 0)).Y - popup.Height - 6;
+                int margin = (int)Math.Round(6f * Theme.UiScale);
+                if (p.X + popup.Width > wa.Right - margin) p.X = wa.Right - popup.Width - margin;
+                if (p.Y + popup.Height > wa.Bottom - margin) p.Y = PointToScreen(new Point(0, 0)).Y - popup.Height - margin;
                 popup.Location = p;
                 if (popup.ShowDialog(owner) == DialogResult.OK)
                 {
@@ -520,6 +521,7 @@ namespace MengxinLauncher
         private const int CellH = 34;
         private const int Gap = 5;
         private const int Cols = 4;
+        private readonly float _s = Theme.UiScale;
 
         public int SelectedKey;
 
@@ -527,14 +529,17 @@ namespace MengxinLauncher
         {
             _current = currentKey;
             SelectedKey = currentKey;
+            AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
             DoubleBuffered = true;
             BackColor = Theme.CardBg;
-            ClientSize = new Size(Pad * 2 + Cols * CellW + (Cols - 1) * Gap, Pad * 2 + 3 * CellH + 2 * Gap);
+            int logicalW = Pad * 2 + Cols * CellW + (Cols - 1) * Gap;
+            int logicalH = Pad * 2 + 3 * CellH + 2 * Gap;
+            ClientSize = new Size((int)Math.Round(logicalW * _s), (int)Math.Round(logicalH * _s));
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 14f))
+            using (GraphicsPath path = Theme.RoundedRect(new RectangleF(0, 0, Width, Height), 14f * _s))
             {
                 Region = new Region(path);
             }
@@ -562,10 +567,11 @@ namespace MengxinLauncher
 
         private int IndexAt(Point p)
         {
+            float lx = p.X / _s, ly = p.Y / _s;
             for (int i = 0; i < 12; i++)
             {
                 RectangleF r = CellRect(i);
-                if (p.X >= r.X && p.X <= r.Right && p.Y >= r.Y && p.Y <= r.Bottom) return i;
+                if (lx >= r.X && lx <= r.Right && ly >= r.Y && ly <= r.Bottom) return i;
             }
             return -1;
         }
@@ -624,7 +630,9 @@ namespace MengxinLauncher
             Graphics g = e.Graphics;
             Theme.ConfigureGraphics(g);
             g.Clear(Theme.CardBg);
-            Theme.DrawRound(g, new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f), 14f, Theme.CardBorder, 1f);
+            g.ScaleTransform(_s, _s);
+            float w = Width / _s, h = Height / _s;
+            Theme.DrawRound(g, new RectangleF(0.5f, 0.5f, w - 1f, h - 1f), 14f, Theme.CardBorder, 1f);
 
             for (int i = 0; i < 12; i++)
             {

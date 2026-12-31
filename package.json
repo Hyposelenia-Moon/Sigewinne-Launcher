@@ -1,6 +1,6 @@
 {
   "name": "sigewinne-launcher",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Sigewinne-Launcher（梦心启动器）：面向《原神》7.3 的本地增强启动器",
   "scripts": {

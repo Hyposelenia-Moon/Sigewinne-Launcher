@@ -145,6 +145,12 @@ namespace MengxinLauncher
         private int _bgOpacity;
         private SliderBar _opacitySlider;
         private bool _closing;
+        private bool _exitConfirmed;
+        private bool _closePromptOpen;
+        private bool _shownInitialized;
+        private bool _trayHintShown;
+        private NotifyIcon _trayIcon;
+        private ContextMenuStrip _trayMenu;
 
         private Timer _saveTimer;
         private Timer _processTimer;
@@ -664,6 +670,8 @@ namespace MengxinLauncher
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            if (_shownInitialized) return;
+            _shownInitialized = true;
             RefreshProcessState();
             _processTimer.Start();
             _quickFpsSvc.Start();
@@ -681,6 +689,16 @@ namespace MengxinLauncher
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (!_exitConfirmed && !_closing && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                if (!_closePromptOpen)
+                {
+                    _closePromptOpen = true;
+                    BeginInvoke((Action)ShowCloseChoice);
+                }
+                return;
+            }
             _closing = true;
             CancelStartupBlur();
             CancelCoverPrewarm();
@@ -696,7 +714,117 @@ namespace MengxinLauncher
                 try { _config.Save(); _savePending = false; } catch { }
             }
             try { SettingsStore.SaveSettings(_settingsPath, _gamePath, (_launchArgs ?? string.Empty).Trim()); } catch { }
+            DisposeTrayIcon();
             base.OnFormClosing(e);
+        }
+
+        private void ShowCloseChoice()
+        {
+            try
+            {
+                if (IsDisposed || _closing) return;
+                if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                if (!Visible)
+                {
+                    ShowInTaskbar = true;
+                    Show();
+                }
+                Activate();
+                using (CloseChoiceForm dlg = new CloseChoiceForm())
+                {
+                    dlg.ShowDialog(this);
+                    if (dlg.Choice == CloseChoice.MinimizeToBackground)
+                    {
+                        MinimizeToBackground();
+                    }
+                    else if (dlg.Choice == CloseChoice.Exit)
+                    {
+                        _exitConfirmed = true;
+                        Close();
+                    }
+                }
+            }
+            finally
+            {
+                _closePromptOpen = false;
+            }
+        }
+
+        private void MinimizeToBackground()
+        {
+            try { FlushSave(); } catch { }
+            try { SettingsStore.SaveSettings(_settingsPath, _gamePath, (_launchArgs ?? string.Empty).Trim()); } catch { }
+            EnsureTrayIcon();
+            Hide();
+            ShowInTaskbar = false;
+            if (_trayIcon != null)
+            {
+                _trayIcon.Visible = true;
+                if (!_trayHintShown)
+                {
+                    _trayHintShown = true;
+                    try
+                    {
+                        _trayIcon.ShowBalloonTip(2400, "梦心启动器",
+                            "已在后台运行，单击托盘图标可重新打开。", ToolTipIcon.Info);
+                    }
+                    catch { }
+                }
+            }
+        }
+
+        private void EnsureTrayIcon()
+        {
+            if (_trayIcon != null) return;
+            _trayMenu = new ContextMenuStrip();
+            ToolStripMenuItem showItem = new ToolStripMenuItem("显示主界面");
+            showItem.Click += delegate { RestoreFromBackground(); };
+            ToolStripMenuItem exitItem = new ToolStripMenuItem("退出程序");
+            exitItem.Click += delegate { ExitApplication(); };
+            _trayMenu.Items.Add(showItem);
+            _trayMenu.Items.Add(new ToolStripSeparator());
+            _trayMenu.Items.Add(exitItem);
+
+            _trayIcon = new NotifyIcon();
+            Icon icon = this.Icon;
+            _trayIcon.Icon = icon != null ? icon : SystemIcons.Application;
+            _trayIcon.Text = "梦心启动器";
+            _trayIcon.ContextMenuStrip = _trayMenu;
+            _trayIcon.MouseClick += delegate(object sender, MouseEventArgs e)
+            {
+                if (e.Button == MouseButtons.Left) RestoreFromBackground();
+            };
+            _trayIcon.Visible = false;
+        }
+
+        private void RestoreFromBackground()
+        {
+            if (IsDisposed) return;
+            ShowInTaskbar = true;
+            if (!Visible) Show();
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate();
+            BringToFront();
+        }
+
+        private void ExitApplication()
+        {
+            _exitConfirmed = true;
+            Close();
+        }
+
+        private void DisposeTrayIcon()
+        {
+            if (_trayIcon != null)
+            {
+                try { _trayIcon.Visible = false; _trayIcon.Dispose(); } catch { }
+                _trayIcon = null;
+            }
+            if (_trayMenu != null)
+            {
+                try { _trayMenu.Dispose(); } catch { }
+                _trayMenu = null;
+            }
         }
 
         private int NavIndexAt(Point p)
@@ -1630,7 +1758,7 @@ private void DrawCover(Graphics g)
             Theme.DrawSoftShadow(g, badge, 14f, 4, 20);
             Theme.FillRound(g, badge, 14f, Color.FromArgb(255, 250, 247));
             Theme.DrawRound(g, new RectangleF(badge.X + 0.5f, badge.Y + 0.5f, badge.Width - 1f, badge.Height - 1f), 14f, Color.FromArgb(246, 229, 223), 1f);
-            Theme.DrawText(g, "原神 7.3 · 插件 0.1.1", Theme.FontBadge, Color.FromArgb(213, 125, 138),
+            Theme.DrawText(g, "原神 7.3 · 插件 0.1.2", Theme.FontBadge, Color.FromArgb(213, 125, 138),
                 badge, StringAlignment.Center, StringAlignment.Center, false);
 
             for (int i = 0; i < _pages.Count; i++)
@@ -1686,7 +1814,7 @@ private void DrawCover(Graphics g)
             Theme.DrawText(g, _statusText, Theme.FontTiny, detailColor,
                 new RectangleF(36f, 717f, 226f, 38f), StringAlignment.Near, StringAlignment.Near, false);
 
-            Theme.DrawText(g, "v0.1.1 · 本地精简版", Theme.FontTiny, Theme.TextFaint,
+            Theme.DrawText(g, "v0.1.2 · 本地精简版", Theme.FontTiny, Theme.TextFaint,
                 new RectangleF(0f, 836f, SidebarW, 20f), StringAlignment.Center, StringAlignment.Center, false);
         }
 
@@ -1860,7 +1988,7 @@ private void DrawCover(Graphics g)
             float y = GetAppearanceCardY();
             RectangleF card = new RectangleF(ContentX, y, ContentW, 150f);
             Theme.DrawGlassCard(g, card, 20f);
-            SigewinneIcons.Draw(g, SigewinneIcons.Sparkle, new RectangleF(362f, y + 18f, 26f, 26f));
+            SigewinneIcons.Draw(g, SigewinneIcons.SigewinneBow, new RectangleF(362f, y + 18f, 26f, 26f));
             Theme.DrawText(g, "背景外观", Theme.FontCardTitle, Theme.TextPrimary, 396f, y + 20f);
             Theme.DrawText(g, "整张窗口使用半透明壁纸，拖动滑条即可调整背景图的透明度。", Theme.FontSmall, Theme.TextMuted, 396f, y + 54f);
             Theme.DrawText(g, "背景图透明度", Theme.FontBodyBold, Theme.TextSecondary,
